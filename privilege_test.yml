@@ -1,0 +1,29 @@
+---
+- name: Verify AAP privileged access on RHEL
+  hosts: all
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Display RHEL version
+      ansible.builtin.command: cat /etc/redhat-release
+      register: rhel_version
+      changed_when: false
+
+    - name: Display effective user
+      ansible.builtin.command: whoami
+      register: current_user
+      changed_when: false
+
+    - name: Check Leapp installation
+      ansible.builtin.command: leapp --version
+      register: leapp_version
+      changed_when: false
+      failed_when: false
+
+    - name: Display verification results
+      ansible.builtin.debug:
+        msg:
+          - "RHEL: {{ rhel_version.stdout }}"
+          - "Effective user: {{ current_user.stdout }}"
+          - "Leapp: {{ leapp_version.stdout | default('Not installed') }}"
