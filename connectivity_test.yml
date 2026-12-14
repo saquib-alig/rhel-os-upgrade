@@ -1,0 +1,13 @@
+
+---
+- name: Test AAP connectivity to RHEL server
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Test SSH and Python connectivity
+      ansible.builtin.ping:
+
+    - name: Display successful connection message
+      ansible.builtin.debug:
+        msg: "AAP successfully connected to {{ inventory_hostname }}"
