@@ -1,0 +1,14 @@
+---
+- name: Test Ansible fact gathering
+  hosts: all
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Display operating system facts
+      ansible.builtin.debug:
+        msg:
+          - "Distribution: {{ ansible_distribution }}"
+          - "Version: {{ ansible_distribution_version }}"
+          - "Kernel: {{ ansible_kernel }}"
+          - "Architecture: {{ ansible_architecture }}"
