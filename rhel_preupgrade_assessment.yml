@@ -1,0 +1,34 @@
+
+---
+- name: RHEL 8.10 to RHEL 9.9 pre-upgrade assessment
+  hosts: all
+  become: true
+  gather_facts: true
+  strategy: free
+  force_handlers: true
+
+  tasks:
+    - name: Verify source operating system
+      ansible.builtin.assert:
+        that:
+          - ansible_distribution == "RedHat"
+          - ansible_distribution_major_version == "8"
+          - ansible_distribution_version == "8.10"
+        fail_msg: "This assessment requires RHEL 8.10."
+
+    - name: Verify Leapp is installed
+      ansible.builtin.command:
+        cmd: rpm -q leapp-upgrade-el8toel9
+      register: leapp_package
+      changed_when: false
+
+    - name: Display source and target versions
+      ansible.builtin.debug:
+        msg:
+          - "Source: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+          - "Target: RHEL 9.9"
+          - "Leapp package: {{ leapp_package.stdout }}"
+
+    - name: Run Leapp pre-upgrade analysis
+      ansible.builtin.import_role:
+        name: infra.leapp.analysis
