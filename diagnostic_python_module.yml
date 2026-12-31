@@ -1,0 +1,26 @@
+---
+- name: Test Python module execution
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Verify Python interpreter
+      ansible.builtin.command:
+        cmd: /usr/bin/python3 -c "import sys; print(sys.version)"
+      register: python_result
+      changed_when: false
+
+    - name: Display Python version
+      ansible.builtin.debug:
+        var: python_result.stdout
+
+    - name: Test Ansible setup module
+      ansible.builtin.setup:
+        gather_subset:
+          - min:
+      register: setup_result
+
+    - name: Display detected hostname
+      ansible.builtin.debug:
+        var: setup_result.ansible_facts.ansible_hostname
