@@ -1,3 +1,4 @@
+
 ---
 - name: Test Python module execution
   hosts: all
@@ -18,7 +19,7 @@
     - name: Test Ansible setup module
       ansible.builtin.setup:
         gather_subset:
-          - min:
+          - min
       register: setup_result
 
     - name: Display detected hostname
