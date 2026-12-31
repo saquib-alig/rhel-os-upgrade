@@ -1,10 +1,11 @@
 
 ---
-- name: RHEL 8.10 to RHEL 9.9 pre-upgrade assessment
+- name: RHEL 8.10 pre-upgrade assessment
   hosts: all
   become: true
   gather_facts: true
-  strategy: free
+  gather_subset:
+    - min
   force_handlers: true
 
   tasks:
@@ -26,9 +27,11 @@
       ansible.builtin.debug:
         msg:
           - "Source: {{ ansible_distribution }} {{ ansible_distribution_version }}"
-          - "Target: RHEL 9.9"
+          - "Target: RHEL 9 (minor version determined by supported Leapp configuration)"
           - "Leapp package: {{ leapp_package.stdout }}"
 
     - name: Run Leapp pre-upgrade analysis
       ansible.builtin.import_role:
         name: infra.leapp.analysis
+      vars:
+        leapp_upgrade_type: cdn
