@@ -12,6 +12,18 @@
       register: collection_info
       changed_when: false
 
+    
+    - name: List available Leapp roles
+      ansible.builtin.command:
+        cmd: ls -la /runner/requirements_collections/ansible_collections/infra/leapp/roles/
+      register: leapp_roles
+      changed_when: false
+
+    - name: Display available roles
+      ansible.builtin.debug:
+        var: leapp_roles.stdout_lines
+
+
     - name: Display collection path
       ansible.builtin.command:
         cmd: ansible-config dump
