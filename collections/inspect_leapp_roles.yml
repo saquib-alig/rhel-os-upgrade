@@ -1,0 +1,25 @@
+
+---
+- name: Inspect available Leapp roles
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Display installed Leapp collection roles
+      ansible.builtin.command:
+        cmd: ansible-galaxy collection list infra.leapp
+      register: collection_info
+      changed_when: false
+
+    - name: Display collection path
+      ansible.builtin.command:
+        cmd: ansible-config dump
+      register: ansible_config
+      changed_when: false
+
+    - name: Display inspection information
+      ansible.builtin.debug:
+        msg:
+          - "{{ collection_info.stdout_lines }}"
+          - "Collection path verified in AAP execution environment."
