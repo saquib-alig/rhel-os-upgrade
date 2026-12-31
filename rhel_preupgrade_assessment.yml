@@ -1,4 +1,3 @@
-
 ---
 - name: RHEL 8.10 pre-upgrade assessment
   hosts: all
@@ -7,6 +6,10 @@
   gather_subset:
     - min
   force_handlers: true
+
+  vars:
+    leapp_async_timeout_maximum: 7200
+    leapp_async_poll_interval: 10
 
   tasks:
     - name: Verify source operating system
