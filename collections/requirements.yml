@@ -1,0 +1,7 @@
+
+---
+collections:
+  - name: infra.leapp
+    version: "*"
+  - name: fedora.linux_system_roles
+    version: "*"
