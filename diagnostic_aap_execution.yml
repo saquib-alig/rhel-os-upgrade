@@ -1,0 +1,30 @@
+
+---
+- name: Diagnose AAP execution on RHEL 8.10
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Check SSH connectivity
+      ansible.builtin.ping:
+
+    - name: Check privilege escalation
+      ansible.builtin.command:
+        cmd: whoami
+      register: current_user
+      changed_when: false
+
+    - name: Display effective user
+      ansible.builtin.debug:
+        msg: "Effective user: {{ current_user.stdout }}"
+
+    - name: Check RHEL release
+      ansible.builtin.command:
+        cmd: cat /etc/redhat-release
+      register: rhel_version
+      changed_when: false
+
+    - name: Display operating system
+      ansible.builtin.debug:
+        var: rhel_version.stdout
