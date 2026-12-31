@@ -1,18 +1,22 @@
 
 ---
-- name: Check Leapp collection in AAP execution environment
+- name: Verify Leapp collection in AAP
   hosts: localhost
   connection: local
   gather_facts: false
 
   tasks:
-    - name: List installed Leapp collection
+    - name: Check infra.leapp collection
       ansible.builtin.command:
-        cmd: ansible-galaxy collection list redhat.leapp
+        cmd: ansible-galaxy collection list infra.leapp
       register: leapp_collection
       changed_when: false
       failed_when: false
 
-    - name: Display collection details
+    - name: Display collection information
       ansible.builtin.debug:
         var: leapp_collection.stdout_lines
+
+    - name: Display collection check errors
+      ansible.builtin.debug:
+        var: leapp_collection.stderr_lines
