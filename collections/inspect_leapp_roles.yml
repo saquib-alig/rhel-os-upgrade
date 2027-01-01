@@ -35,3 +35,16 @@
     - name: Display repository check implementation
       ansible.builtin.debug:
         var: repository_check.stdout_lines
+
+
+        - name: Display complete repository check task
+      ansible.builtin.command:
+        cmd: >-
+          sed -n '30,100p'
+          /runner/requirements_collections/ansible_collections/infra/leapp/roles/common/tasks/pre_upgrade_update.yml
+      register: task_details
+      changed_when: false
+
+    - name: Show complete task details
+      ansible.builtin.debug:
+        var: task_details.stdout_lines
