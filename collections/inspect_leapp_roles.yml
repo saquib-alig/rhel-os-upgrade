@@ -23,6 +23,20 @@
       ansible.builtin.debug:
         var: leapp_roles.stdout_lines
 
+        - name: Locate the Leapp repository check task
+      ansible.builtin.command:
+        cmd: >-
+          grep -R -n -B 10 -A 25
+          "Check whether a repository provides the leapp packages"
+          /runner/requirements_collections/ansible_collections/infra/leapp/roles/
+      register: repository_check
+      changed_when: false
+      failed_when: false
+
+    - name: Display repository check implementation
+      ansible.builtin.debug:
+        var: repository_check.stdout_lines
+
 
     - name: Display collection path
       ansible.builtin.command:
