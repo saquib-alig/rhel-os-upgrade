@@ -36,14 +36,28 @@
       ansible.builtin.debug:
         var: repository_check.stdout_lines
 
-    - name: Display complete repository check task
+    - name: Display package availability probe references
       ansible.builtin.command:
         cmd: >-
-          sed -n '35,65p'
+          grep -R -n -B 5 -A 15
+          '__leapp_pkg_leapp_upgrade_available_probe'
+          /runner/requirements_collections/ansible_collections/infra/leapp/roles/common/tasks/
+      register: package_check
+      changed_when: false
+      failed_when: false
+
+    - name: Display package check details
+      ansible.builtin.debug:
+        var: package_check.stdout_lines
+
+    - name: Display pre-upgrade update task section
+      ansible.builtin.command:
+        cmd: >-
+          sed -n '1,150p'
           /runner/requirements_collections/ansible_collections/infra/leapp/roles/common/tasks/pre_upgrade_update.yml
       register: task_details
       changed_when: false
 
-    - name: Show complete task details
+    - name: Show pre-upgrade update implementation
       ansible.builtin.debug:
         var: task_details.stdout_lines
