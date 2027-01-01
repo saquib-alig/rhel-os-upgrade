@@ -39,7 +39,7 @@
     - name: Display complete repository check task
       ansible.builtin.command:
         cmd: >-
-          sed -n '30,100p'
+          sed -n '35,65p'
           /runner/requirements_collections/ansible_collections/infra/leapp/roles/common/tasks/pre_upgrade_update.yml
       register: task_details
       changed_when: false
