@@ -36,8 +36,7 @@
       ansible.builtin.debug:
         var: repository_check.stdout_lines
 
-
-        - name: Display complete repository check task
+    - name: Display complete repository check task
       ansible.builtin.command:
         cmd: >-
           sed -n '30,100p'
