@@ -1,63 +1,43 @@
 
 ---
-- name: Inspect Leapp collection implementation
-  hosts: localhost
-  connection: local
-  gather_facts: false
+- name: RHEL 8.10 pre-upgrade assessment
+  hosts: all
+  become: true
+  gather_facts: true
+  gather_subset:
+    - min
+  force_handlers: true
+
+  vars:
+    leapp_async_timeout_maximum: 7200
+    leapp_async_poll_interval: 10
+    leapp_pre_upgrade_update: false
 
   tasks:
-    - name: Display installed Leapp collection
+    - name: Verify source operating system
+      ansible.builtin.assert:
+        that:
+          - ansible_distribution == "RedHat"
+          - ansible_distribution_major_version == "8"
+          - ansible_distribution_version == "8.10"
+        fail_msg: "This assessment requires RHEL 8.10."
+
+    - name: Verify Leapp is installed
       ansible.builtin.command:
-        cmd: ansible-galaxy collection list infra.leapp
-      register: collection_info
+        cmd: rpm -q leapp-upgrade-el8toel9
+      register: leapp_package
       changed_when: false
 
-    - name: Display available Leapp roles
-      ansible.builtin.command:
-        cmd: ls -la /runner/requirements_collections/ansible_collections/infra/leapp/roles/
-      register: leapp_roles
-      changed_when: false
-
-    - name: Show available roles
+    - name: Display source and target versions
       ansible.builtin.debug:
-        var: leapp_roles.stdout_lines
+        msg:
+          - "Source: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+          - "Target: RHEL 9 (minor version determined by supported Leapp configuration)"
+          - "Leapp package: {{ leapp_package.stdout }}"
+          - "Optional pre-upgrade package update: disabled"
 
-    - name: Locate the Leapp repository check task
-      ansible.builtin.command:
-        cmd: >-
-          grep -R -n -B 10 -A 25
-          "Check whether a repository provides the leapp packages"
-          /runner/requirements_collections/ansible_collections/infra/leapp/roles/
-      register: repository_check
-      changed_when: false
-      failed_when: false
-
-    - name: Display repository check implementation
-      ansible.builtin.debug:
-        var: repository_check.stdout_lines
-
-    - name: Display package availability probe references
-      ansible.builtin.command:
-        cmd: >-
-          grep -R -n -B 5 -A 15
-          '__leapp_pkg_leapp_upgrade_available_probe'
-          /runner/requirements_collections/ansible_collections/infra/leapp/roles/common/tasks/
-      register: package_check
-      changed_when: false
-      failed_when: false
-
-    - name: Display package check details
-      ansible.builtin.debug:
-        var: package_check.stdout_lines
-
-    - name: Display pre-upgrade update task section
-      ansible.builtin.command:
-        cmd: >-
-          sed -n '1,150p'
-          /runner/requirements_collections/ansible_collections/infra/leapp/roles/common/tasks/pre_upgrade_update.yml
-      register: task_details
-      changed_when: false
-
-    - name: Show pre-upgrade update implementation
-      ansible.builtin.debug:
-        var: task_details.stdout_lines
+    - name: Run Leapp pre-upgrade analysis
+      ansible.builtin.import_role:
+        name: infra.leapp.analysis
+      vars:
+        leapp_upgrade_type: cdn
