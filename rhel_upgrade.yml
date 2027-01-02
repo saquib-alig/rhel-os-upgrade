@@ -1,0 +1,21 @@
+
+---
+- name: RHEL 8.10 to RHEL 9 in-place upgrade
+  hosts: all
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Verify source operating system
+      ansible.builtin.assert:
+        that:
+          - ansible_distribution == "RedHat"
+          - ansible_distribution_major_version == "8"
+          - ansible_distribution_version == "8.10"
+        fail_msg: "Upgrade requires RHEL 8.10."
+
+    - name: Perform RHEL in-place upgrade
+      ansible.builtin.import_role:
+        name: infra.leapp.upgrade
+      vars:
+        leapp_upgrade_type: cdn
