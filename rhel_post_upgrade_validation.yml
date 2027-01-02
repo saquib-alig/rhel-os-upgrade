@@ -1,0 +1,73 @@
+
+---
+- name: RHEL 9 post-upgrade validation
+  hosts: all
+  become: true
+  gather_facts: true
+
+  tasks:
+
+    - name: Verify RHEL 9 operating system
+      ansible.builtin.assert:
+        that:
+          - ansible_distribution == "RedHat"
+          - ansible_distribution_major_version == "9"
+          - ansible_distribution_version == "9.9"
+        fail_msg: "RHEL 9.9 validation failed."
+        success_msg: "RHEL 9.9 detected successfully."
+
+    - name: Verify validation directory
+      ansible.builtin.stat:
+        path: /opt/rhel_upgrade_validation
+      register: validation_dir
+
+    - name: Confirm validation directory exists
+      ansible.builtin.assert:
+        that:
+          - validation_dir.stat.exists
+          - validation_dir.stat.isdir
+
+    - name: Verify validation data file
+      ansible.builtin.stat:
+        path: /opt/rhel_upgrade_validation/validation.txt
+      register: validation_file
+
+    - name: Confirm validation file exists
+      ansible.builtin.assert:
+        that:
+          - validation_file.stat.exists
+          - validation_file.stat.isreg
+
+    - name: Verify SHA256 checksum
+      ansible.builtin.command:
+        cmd: sha256sum -c checksum.txt
+        chdir: /opt/rhel_upgrade_validation
+      register: checksum_result
+      changed_when: false
+
+    - name: Display checksum result
+      ansible.builtin.debug:
+        msg: "{{ checksum_result.stdout }}"
+
+    - name: Capture upgraded kernel
+      ansible.builtin.command:
+        cmd: uname -r
+      register: kernel_result
+      changed_when: false
+
+    - name: Capture hostname
+      ansible.builtin.command:
+        cmd: hostname
+      register: hostname_result
+      changed_when: false
+
+    - name: Display post-upgrade validation summary
+      ansible.builtin.debug:
+        msg:
+          - "Operating System: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+          - "Kernel: {{ kernel_result.stdout }}"
+          - "Hostname: {{ hostname_result.stdout }}"
+          - "Validation directory: Present"
+          - "Validation data: Present"
+          - "SHA256 checksum: Passed"
+          - "Post-upgrade validation: SUCCESSFUL"
